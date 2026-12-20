@@ -330,6 +330,17 @@ individually in Telegram: **[@mxmtkchk](https://t.me/mxmtkchk)**.
 
 ---
 
+## Molkex Social & AI Suite
+
+| Project | What it does |
+|---|---|
+| [`molkex/tiktok-private-api`](https://github.com/molkex/tiktok-private-api) | Unofficial TikTok Private API SDK for Python — 50+ endpoints, Android + iOS mobile signing, CLI & MCP |
+| [`molkex/instagram-private-api`](https://github.com/molkex/instagram-private-api) | Unofficial Instagram & Threads mobile API SDK (Python + TS) — 60+ endpoints, zero emulators |
+| [`molkex/threads-private-api`](https://github.com/molkex/threads-private-api) | Unofficial Threads Private API & Trend Radar SDK (Python + TS) — sub-80ms ingestion & discussion trees |
+| [`molkex/mcp-flow-google`](https://github.com/molkex/mcp-flow-google) | MCP server for Google Flow (`Veo` video & `Nano Banana` images) for Claude Code, Cursor & Codex |
+
+---
+
 ## Disclaimer
 
 Not affiliated with, authorized, or endorsed by Instagram, Threads, or Meta Platforms, Inc. Provided for educational, research, and automation purposes on authorized accounts. You are responsible for complying with Meta's terms of service and applicable local laws.
