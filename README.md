@@ -1,11 +1,11 @@
 # instagram-private-api
 
-[![Release](https://img.shields.io/badge/Release-v2.0.0-2563eb.svg)](https://github.com/molkex/instagram-private-api/releases)
+[![Release](https://img.shields.io/badge/Release-v2.1.0-2563eb.svg)](https://github.com/molkex/instagram-private-api/releases)
 [![CI](https://github.com/molkex/instagram-private-api/actions/workflows/ci.yml/badge.svg)](https://github.com/molkex/instagram-private-api/actions)
 [![Architecture: Pure HTTP/2 Zero-Device](https://img.shields.io/badge/Architecture-Pure--HTTP%2F2%20Zero--Device-0f172a.svg)](#)
 [![Transport: Mobile TLS 1.3 BoringSSL](https://img.shields.io/badge/Transport-Mobile%20TLS%201.3%20BoringSSL-10b981.svg)](#)
 [![Python: >=3.10](https://img.shields.io/badge/Python->=3.10-3776ab.svg)](#)
-[![TypeScript / Node.js](https://img.shields.io/badge/TypeScript%20%2F%20Node.js-v2.0.0-3178c6.svg)](#)
+[![TypeScript / Node.js](https://img.shields.io/badge/TypeScript%20%2F%20Node.js-v2.1.0-3178c6.svg)](#)
 [![Telegram Contact](https://img.shields.io/badge/Telegram-@mxmtkchk-229ED9.svg)](https://t.me/mxmtkchk)
 
 > **Free tier + self-serve upgrades:** grab a free key (**2,500 req/month**) via
@@ -53,9 +53,9 @@ so it does what the real mobile app does.
 
 ## Features
 
-- **Full mobile signing & anti-fraud** — Authentic Android 14 (Pixel 8 Pro) and iOS 17 hardware presets, JA4 TLS 1.3 BoringSSL cipher suites, and companion Pigeon/Scribe telemetry batching.
+- **Full mobile signing & anti-fraud (v446.x)** — Authentic Android 14 (`446.0.0.49.77`) and iOS 17 (`446.0.0.32.78`) hardware presets, deterministic per-session device IDs, rotating Meta header capture (`X-MID`, `WWW-Claim`, `RUR`), and JA4 TLS 1.3 BoringSSL transport.
 - **Dual Platform (Instagram + Threads)** — Drive both Instagram and Threads (`com.instagram.barcelona`) using a single unified Meta session or API key.
-- **60+ endpoints across 7 modules** — feed, user, direct, media/reels, friendship, warmup, and threads.
+- **16 endpoint modules + CLI (`instagramflow doctor`)** — `auth`, `user`, `feed`, `direct`, `media` (photos, carousels, videos, Reels, Stories), `friendship`, `comment`, `story`, `note`, `search`, `hashtag`, `location`, `collections`, `insights`, `music`, `warmup`, and `ThreadsAPI`.
 - **Reliable direct messaging** — 1-on-1 and group threads, typing indicators, read receipts, rich OpenGraph link preview cards, and media attachments.
 - **Human-like Warmup engine** — Natural dwell intervals, feed scroll exploration, and story viewing routines to eliminate automated checkpoint flags.
 - **Session-based auth & 2FA** — Encrypted password challenge, 2FA TOTP seed handling, and instant session serialization/recovery across proxy shifts.

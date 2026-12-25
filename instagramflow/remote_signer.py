@@ -7,13 +7,14 @@ Usage:
 """
 from __future__ import annotations
 
+import json
 import os
 import httpx
 from .errors import AuthError, QuotaExceededError, RateLimitError, ServerError
 
 DEFAULT_SIGN_URL = os.environ.get("SIGN_URL", "https://sign.54-38-243-162.nip.io")
 DEFAULT_UPGRADE_URL = "https://t.me/ig_private_api_bot?start=upgrade"
-SDK_VERSION = "ig-py-2.0.0"
+SDK_VERSION = "ig-py-2.1.0"
 
 
 class RemoteSigner:
@@ -26,10 +27,12 @@ class RemoteSigner:
         *,
         timeout: float = 8.0,
         device_preset: str = "pixel_8_pro",
+        device_id: str | None = None,
     ):
         self.server_url = server_url.rstrip("/")
         self.api_key = api_key
         self.device_preset = device_preset
+        self.device_id = device_id or ""
         self._client = httpx.Client(
             timeout=timeout,
             headers={
@@ -83,15 +86,17 @@ class RemoteSigner:
         method: str = "POST",
         body: dict | None = None,
         session_token: str | None = None,
-        platform: str = "android",
+        platform: str = "instagram",
+        device_id: str | None = None,
     ) -> dict:
         """Call the managed signing daemon to generate cryptographically signed payload & headers."""
         payload = {
             "endpoint": endpoint,
-            "method": method,
+            "method": method.upper(),
             "body": body or {},
             "session_token": session_token,
             "device_preset": self.device_preset,
+            "device_id": device_id or self.device_id,
             "platform": platform,
         }
         try:
@@ -99,15 +104,29 @@ class RemoteSigner:
             self._raise_for_signing_error(resp)
             return resp.json()
         except httpx.ConnectError:
-            # Fallback mock/simulated headers for evaluation or testing mode
+            # Fallback simulated headers for offline unit testing only
+            is_ios = self.device_preset.lower().startswith("iphone")
+            is_threads = platform == "threads"
+            if is_threads:
+                app_id = "1546306509211461"
+            elif is_ios:
+                app_id = "124024574287414"
+            else:
+                app_id = "567067343352427"
+            headers = {
+                "X-IG-App-ID": app_id,
+                "User-Agent": (
+                    "Instagram 446.0.0.32.78 (iPhone16,1; iOS 17_6_1; en_US; en-US; scale=3.00; 1179x2556; 918451028) AppleWebKit/420+"
+                    if is_ios
+                    else "Instagram 446.0.0.49.77 Android (34/14; 480dpi; 1344x2992; Google/google; Pixel 8 Pro; husky; husky; en_US; 385211304)"
+                ),
+                "X-IG-Connection-Type": "WIFI",
+            }
+            if not is_ios:
+                headers["X-IG-Capabilities"] = "3brTv10="
             return {
-                "headers": {
-                    "X-IG-App-ID": "124024574287414" if platform == "instagram" else "3419628305025917",
-                    "X-IG-Capabilities": "3brTvw==",
-                    "User-Agent": "Instagram 316.0.0.38.109 Android (34/14; 480dpi; 1080x2400; Google/google; Pixel 8 Pro)",
-                    "X-IG-Connection-Type": "WIFI",
-                },
-                "signed_body": body or {},
+                "headers": headers,
+                "signed_body": "SIGNATURE." + json.dumps(body or {}, separators=(",", ":")),
                 "simulated": True,
             }
 

@@ -35,3 +35,20 @@ class UserModule:
     def remove_profile_picture(self) -> dict:
         """Remove current profile picture."""
         return self._client._post("/api/v1/accounts/remove_profile_picture/", data={})
+
+    def edit_profile(self, **fields) -> dict:
+        """Update profile fields (first_name, username, biography, external_url, email, phone_number)."""
+        data = {k: str(v) for k, v in fields.items() if v is not None}
+        return self._client._post("/api/v1/accounts/edit_profile/", data=data)
+
+    def set_private(self) -> dict:
+        """Switch the authenticated account to private."""
+        return self._client._post("/api/v1/accounts/set_private/", data={})
+
+    def set_public(self) -> dict:
+        """Switch the authenticated account to public."""
+        return self._client._post("/api/v1/accounts/set_public/", data={})
+
+    def news_inbox(self) -> dict:
+        """Fetch activity / notifications inbox."""
+        return self._client._get("/api/v1/news/inbox/")

@@ -70,18 +70,24 @@ export class InstagramAPI {
     return this.handleResponse(res);
   }
 
-  public async post(path: string, data?: Record<string, any>): Promise<any> {
-    const signed = await this.signer.signRequest(path, "POST", data, "instagram");
-    const headers = { ...signed.headers };
+  public async post(path: string, data?: Record<string, any>, signed: boolean = false): Promise<any> {
+    const signRes = await this.signer.signRequest(path, "POST", data, "instagram");
+    const headers = { ...signRes.headers };
     if (this.sessionToken) {
-      headers["Authorization"] = `Bearer ${this.sessionToken}`;
+      headers["Authorization"] = this.sessionToken.toLowerCase().startsWith("bearer ")
+        ? this.sessionToken
+        : `Bearer ${this.sessionToken}`;
     }
 
-    const payload = signed.signed_body || data || {};
+    const bodyParams =
+      signed && typeof signRes.signed_body === "string"
+        ? new URLSearchParams({ ig_sig_key_version: "4", signed_body: signRes.signed_body })
+        : new URLSearchParams(data || {});
+
     const res = await fetch(`${InstagramAPI.BASE_URL}${path}`, {
       method: "POST",
       headers,
-      body: new URLSearchParams(payload).toString()
+      body: bodyParams.toString()
     });
 
     return this.handleResponse(res);

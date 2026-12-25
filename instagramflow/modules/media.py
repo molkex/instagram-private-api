@@ -144,19 +144,188 @@ class MediaModule:
         data = {"media_id": str(media_id)}
         return self._client._post(f"/api/v1/media/{media_id}/undo_only_me/", data=data)
 
-    def configure_timeline_photo(self, upload_id: str, caption: str = "") -> dict:
+    def configure_timeline_photo(
+        self,
+        upload_id: str,
+        caption: str = "",
+        *,
+        width: int = 1080,
+        height: int = 1080,
+    ) -> dict:
         """Publish uploaded photo to timeline."""
         data = {
             "upload_id": upload_id,
             "caption": caption,
             "source_type": "4",
+            "edits": {"crop_original_size": [width, height], "crop_center": [0.0, 0.0], "crop_zoom": 1.0},
+            "extra": {"source_width": width, "source_height": height},
         }
-        return self._client._post("/api/v1/media/configure/", data=data)
+        return self._client._post("/api/v1/media/configure/", data=data, signed=True)
 
-    def upload_photo(self, photo_path_or_bytes, caption: str = "") -> dict:
+    def upload_photo(
+        self,
+        photo_path_or_bytes,
+        caption: str = "",
+        *,
+        width: int = 1080,
+        height: int = 1080,
+    ) -> dict:
         """Upload a JPEG photo (file path or bytes) and publish it to the timeline."""
         upload_id = self._client._rupload_photo(photo_path_or_bytes)
-        return self.configure_timeline_photo(upload_id, caption=caption)
+        return self.configure_timeline_photo(upload_id, caption=caption, width=width, height=height)
+
+    def upload_album(
+        self,
+        photos: list,
+        caption: str = "",
+        *,
+        width: int = 1080,
+        height: int = 1080,
+    ) -> dict:
+        """Upload and publish a photo carousel (2-10 items)."""
+        import time as _time
+
+        children = []
+        for photo in photos:
+            uid = self._client._rupload_photo(photo)
+            children.append({
+                "upload_id": uid,
+                "source_type": "4",
+                "edits": {"crop_original_size": [width, height], "crop_center": [0.0, 0.0], "crop_zoom": 1.0},
+                "extra": {"source_width": width, "source_height": height},
+            })
+        data = {
+            "caption": caption,
+            "client_sidecar_id": str(int(_time.time() * 1000)),
+            "children_metadata": children,
+        }
+        return self._client._post("/api/v1/media/configure_sidecar/", data=data, signed=True)
+
+    def upload_photo_story(
+        self,
+        photo_path_or_bytes,
+        *,
+        width: int = 1080,
+        height: int = 1920,
+    ) -> dict:
+        """Upload a JPEG photo and publish it to Stories."""
+        import time as _time
+
+        upload_id = self._client._rupload_photo(photo_path_or_bytes)
+        now = int(_time.time())
+        data = {
+            "upload_id": upload_id,
+            "source_type": "3",
+            "configure_mode": "1",
+            "caption": "",
+            "client_shared_at": str(now - 5),
+            "client_timestamp": str(now),
+            "edits": {"crop_original_size": [width, height], "crop_center": [0.0, 0.0], "crop_zoom": 1.0},
+            "extra": {"source_width": width, "source_height": height},
+        }
+        return self._client._post("/api/v1/media/configure_to_story/", data=data, signed=True)
+
+    def upload_video(
+        self,
+        video_path_or_bytes,
+        thumbnail_path_or_bytes,
+        *,
+        caption: str = "",
+        width: int = 1080,
+        height: int = 1920,
+        duration: float = 10.0,
+    ) -> dict:
+        """Upload an MP4 video + JPEG thumbnail and publish to feed."""
+        upload_id = self._client._rupload_video(
+            video_path_or_bytes,
+            width=width,
+            height=height,
+            duration_ms=int(duration * 1000),
+        )
+        self._client._rupload_photo(thumbnail_path_or_bytes, upload_id=upload_id)
+        data = {
+            "upload_id": upload_id,
+            "caption": caption,
+            "source_type": "4",
+            "length": round(duration, 3),
+            "clips": [{"length": round(duration, 3), "source_type": "4"}],
+            "extra": {"source_width": width, "source_height": height},
+            "audio_muted": False,
+            "poster_frame_index": 0,
+        }
+        return self._client._post("/api/v1/media/configure/", data=data, signed=True, params={"video": "1"})
+
+    def upload_reel(
+        self,
+        video_path_or_bytes,
+        thumbnail_path_or_bytes,
+        *,
+        caption: str = "",
+        width: int = 1080,
+        height: int = 1920,
+        duration: float = 10.0,
+        share_to_feed: bool = True,
+    ) -> dict:
+        """Upload an MP4 video + JPEG cover and publish as a Reel (Clips)."""
+        import uuid as _uuid
+
+        upload_id = self._client._rupload_video(
+            video_path_or_bytes,
+            for_clips=True,
+            width=width,
+            height=height,
+            duration_ms=int(duration * 1000),
+        )
+        self._client._rupload_photo(thumbnail_path_or_bytes, upload_id=upload_id)
+        data = {
+            "upload_id": upload_id,
+            "caption": caption,
+            "source_type": "4",
+            "length": round(duration, 3),
+            "clips": [{"length": round(duration, 3), "source_type": "4"}],
+            "clips_share_preview_to_feed": "1" if share_to_feed else "0",
+            "creation_logger_session_id": str(_uuid.uuid4()),
+            "extra": {"source_width": width, "source_height": height},
+            "filter_type": "0",
+            "audio_muted": False,
+            "poster_frame_index": 0,
+        }
+        return self._client._post("/api/v1/media/configure_to_clips/", data=data, signed=True, params={"video": "1"})
+
+    def upload_video_story(
+        self,
+        video_path_or_bytes,
+        thumbnail_path_or_bytes,
+        *,
+        width: int = 1080,
+        height: int = 1920,
+        duration: float = 10.0,
+    ) -> dict:
+        """Upload an MP4 video + JPEG thumbnail and publish to Stories."""
+        import time as _time
+
+        upload_id = self._client._rupload_video(
+            video_path_or_bytes,
+            for_story=True,
+            width=width,
+            height=height,
+            duration_ms=int(duration * 1000),
+        )
+        self._client._rupload_photo(thumbnail_path_or_bytes, upload_id=upload_id)
+        now = int(_time.time())
+        data = {
+            "upload_id": upload_id,
+            "source_type": "4",
+            "configure_mode": "2",
+            "length": round(duration, 3),
+            "clips": [{"length": round(duration, 3), "source_type": "4"}],
+            "client_shared_at": str(now - 5),
+            "client_timestamp": str(now),
+            "extra": {"source_width": width, "source_height": height},
+            "audio_muted": False,
+            "poster_frame_index": 0,
+        }
+        return self._client._post("/api/v1/media/configure_to_story/", data=data, signed=True, params={"video": "1"})
 
     def pin_to_profile(self, media_id: str | int) -> dict:
         """Pin an owned post/reel to the top of the profile grid."""

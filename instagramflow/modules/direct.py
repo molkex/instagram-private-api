@@ -1,7 +1,6 @@
 """Direct messaging and inbox management endpoints."""
 from __future__ import annotations
 import uuid
-import time
 
 class DirectModule:
     def __init__(self, client):

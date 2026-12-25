@@ -6,7 +6,7 @@ export const DEFAULT_SIGN_URL =
   (typeof process !== "undefined" && process.env?.SIGN_URL) || "https://sign.54-38-243-162.nip.io";
 
 export const DEFAULT_UPGRADE_URL = "https://t.me/ig_private_api_bot?start=upgrade";
-export const SDK_VERSION = "ig-ts-2.0.0";
+export const SDK_VERSION = "ig-ts-2.1.0";
 
 export class RemoteSigner {
   private signingServer: string;
@@ -109,20 +109,23 @@ export class RemoteSigner {
     platform: string = "instagram"
   ): SignedRequestResponse {
     const isIos = this.devicePreset.includes("iphone");
+    const isThreads = platform === "threads";
     const ua = isIos
-      ? "Instagram 446.0.0.32.78 (iPhone16,1; iOS 17_6_1; en_US; en-US; scale=3.00; 1179x2556; 634891234)"
-      : "Instagram 446.0.0.32.78 Android (34/14; 450dpi; 1080x2400; samsung; SM-A346B; a34x; mt6877; en_US; 634891234)";
+      ? `${isThreads ? "Barcelona" : "Instagram"} 446.0.0.32.78 (iPhone16,1; iOS 17_6_1; en_US; en-US; scale=3.00; 1179x2556; 918451028) AppleWebKit/420+`
+      : `${isThreads ? "Barcelona 446.0.0.32.78" : "Instagram 446.0.0.49.77"} Android (34/14; 480dpi; 1344x2992; Google/google; Pixel 8 Pro; husky; husky; en_US; 385211304)`;
 
-    const appId = platform === "threads" ? "3419628305025917" : "1268686196647209";
+    const appId = isThreads ? "1546306509211461" : isIos ? "124024574287414" : "567067343352427";
 
     const headers: Record<string, string> = {
       "User-Agent": ua,
       "X-IG-App-ID": appId,
-      "X-IG-Capabilities": "3brTv10=",
       "X-IG-Connection-Type": "WIFI",
       "Accept-Language": "en-US,en;q=0.9",
       "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"
     };
+    if (!isIos) {
+      headers["X-IG-Capabilities"] = isThreads ? "36r/F/8=" : "3brTv10=";
+    }
 
     return {
       headers,

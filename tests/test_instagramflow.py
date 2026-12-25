@@ -147,7 +147,8 @@ def test_devices_catalog():
     dev = get_device("iphone_15_pro")
     assert dev.model == "iPhone 15 Pro"
     assert dev.platform == "iOS"
-    assert dev.capabilities == "3brTv10="
+    assert dev.capabilities == ""
+    assert get_device("pixel_8_pro").capabilities == "3brTv10="
 
 def test_session_storage(tmp_path):
     session = SessionStorage(session_token="test_tok_123", device_preset="iphone_15_pro")

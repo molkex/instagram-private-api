@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "instagram-private-api"
-version = "1.0.0"
+version = "2.1.0"
 description = "Unofficial Instagram & Threads mobile API SDK for Python — 60+ endpoints, Android + iOS mobile protocol, zero emulators"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -37,6 +37,7 @@ Repository = "https://github.com/molkex/instagram-private-api"
 Issues = "https://t.me/mxmtkchk"
 
 [project.scripts]
+instagramflow = "instagramflow.cli:main"
 instagramflow-mcp = "instagramflow.mcp_server:main"
 
 [tool.pytest.ini_options]
