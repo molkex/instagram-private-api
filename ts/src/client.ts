@@ -49,6 +49,10 @@ export class InstagramAPI {
     this.warmup = new WarmupModule(this);
   }
 
+  public async getQuota(): Promise<Record<string, any>> {
+    return this.signer.getQuota();
+  }
+
   public async get(path: string, params?: Record<string, string>): Promise<any> {
     const signed = await this.signer.signRequest(path, "GET", undefined, "instagram");
     const headers = { ...signed.headers };

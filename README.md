@@ -8,11 +8,13 @@
 [![TypeScript / Node.js](https://img.shields.io/badge/TypeScript%20%2F%20Node.js-v2.0.0-3178c6.svg)](#)
 [![Telegram Contact](https://img.shields.io/badge/Telegram-@mxmtkchk-229ED9.svg)](https://t.me/mxmtkchk)
 
-> **Status (2026-11-22) — Free during beta:** no paid plans right now — grab a free key via
-> [@ig_private_api_bot](https://t.me/ig_private_api_bot) (`/key`). Runs on **Linux / macOS / Windows**
-> (Python >=3.10 or Node.js, zero emulators). Reads and writes — DMs, likes, comments, posts, Threads
-> replies — work headless on an existing session. Known wall: fresh-account registration survival
-> (anti-abuse). Not bundled: an inbox auto-responder. Full honest matrix → [`STATUS.md`](STATUS.md).
+> **Free tier + self-serve upgrades:** grab a free key (**2,500 req/month**) via
+> [@ig_private_api_bot](https://t.me/ig_private_api_bot) (`/key`), check quota with `/usage`,
+> or upgrade anytime with `/upgrade` (from **$19/mo** or **$10 PAYG**, 0%-fee direct USDT / CryptoBot / Stars).
+> Runs on **Linux / macOS / Windows** (Python >=3.10 or Node.js, zero emulators). Reads and writes —
+> DMs, likes, comments, posts, Threads replies — work headless on an existing session. Known wall:
+> fresh-account registration survival (anti-abuse). Not bundled: an inbox auto-responder.
+> Full honest matrix → [`STATUS.md`](STATUS.md).
 >
 > **Ecosystem:** [instagram-private-api](https://github.com/molkex/instagram-private-api) ·
 > [threads-private-api](https://github.com/molkex/threads-private-api) ·
@@ -82,9 +84,10 @@ curl -sS "$SIGN_URL/v1/sign" \
 | Response | Meaning |
 |---|---|
 | `200` + JSON with `headers` and `signed_body` | key works — the hard part is done, everything below reuses this path |
+| `402 {"error":"quota_exceeded", ...}` | monthly free quota (2,500 units) exhausted — run `/upgrade` in `@ig_private_api_bot` |
 | `403 {"detail":"invalid or revoked API key"}` | wrong key or it was revoked — `/rotate` in the bot mints a new one |
 | `403 {"detail":"API key required ..."}` | header is missing: send it as `Authorization: Bearer <key>` |
-| `429` | per-key rate limit — slow down, the limit is 1,000 req/s |
+| `429` | per-key rate limit — free plan is 2 req/s (Starter 10, Pro 30, Scale 100 req/s) |
 
 ```python
 from instagramflow import InstagramAPI, SessionStorage, ThreadsAPI
@@ -312,21 +315,20 @@ Migrating from older abandoned libraries? Read our comprehensive side-by-side gu
 
 ---
 
-## Get a key — free
+## Pricing & API Keys
 
-| | |
-|---|---|
-| **Key** | one free key per Telegram user |
-| **Where** | `/key` in [@ig_private_api_bot](https://t.me/ig_private_api_bot) |
-| **Cost** | **$0** — no card, no call, no waitlist |
-| **Limits** | default 1,000 req/s, burst 5,000, per key |
-| **Rotate / revoke** | `/rotate` and `/revoke` in the same bot |
-| **Your usage** | `/stats` — last 7 days, requests and top endpoints for your key |
+Grab a key via [@ig_private_api_bot](https://t.me/ig_private_api_bot) (`/key`). Self-serve upgrades via `/upgrade` (Direct USDT 0% fee on TRC20 / BEP20 / TON / Solana, CryptoBot, or Telegram Stars).
 
-The key is free and there is no public price list. We do watch usage per key (volume,
-endpoint mix) — that is how the free tier stays free and what tells us what to build next.
-Custom volumes, private signer deployments and agency clusters are discussed
-individually in Telegram: **[@mxmtkchk](https://t.me/mxmtkchk)**.
+| Plan | Price | Monthly Quota | Rate Limit |
+|---|---|---|---|
+| **Free** | **$0** | 2,500 req/month | 2 req/s |
+| **PAYG** | **$10** | +25,000 non-expiring credits | 15 req/s |
+| **Starter** | **$19 / mo** | 100,000 req/month | 10 req/s |
+| **Pro** | **$49 / mo** | 500,000 req/month | 30 req/s |
+| **Scale** | **$149 / mo** | 2,500,000 req/month | 100 req/s |
+
+Bot commands: `/key`, `/usage`, `/upgrade`, `/stats`, `/rotate`, `/revoke`.
+Custom agency volumes and dedicated private signer clusters: **[@mxmtkchk](https://t.me/mxmtkchk)** on Telegram.
 
 ---
 

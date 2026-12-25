@@ -36,6 +36,27 @@ export class RateLimitError extends InstagramError {
   }
 }
 
+export class QuotaExceededError extends InstagramError {
+  public readonly plan?: string;
+  public readonly limit?: number | null;
+  public readonly remaining?: number | null;
+  public readonly resetAt?: string | number | null;
+  public readonly upgradeUrl?: string;
+
+  constructor(
+    message: string = "Signing quota exceeded (HTTP 402). Run /upgrade in @ig_private_api_bot.",
+    raw?: any
+  ) {
+    super(message, 402, raw);
+    this.name = "QuotaExceededError";
+    this.plan = raw?.plan;
+    this.limit = raw?.limit;
+    this.remaining = raw?.remaining;
+    this.resetAt = raw?.reset_at;
+    this.upgradeUrl = raw?.upgrade_url;
+  }
+}
+
 export class InvalidRequestError extends InstagramError {
   constructor(message: string = "Invalid request payload or malformed parameter", raw?: any) {
     super(message, 400, raw);

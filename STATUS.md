@@ -1,7 +1,7 @@
 # Status — what works
 
 Honest capability matrix for **instagram-private-api** (Instagram + Threads).
-Updated 2026-11-18.
+Updated 2026-12-26.
 
 **Legend**
 - ✅ **Headless** — works over pure HTTP with just a session, no phone, no emulator.
@@ -71,7 +71,6 @@ common. Operating *existing* accounts (reads, writes, DMs) is the reliable path.
 
 ---
 
-**Access:** free key via [@ig_private_api_bot](https://t.me/ig_private_api_bot)
-(`/key`) · contact [@mxmtkchk](https://t.me/mxmtkchk).
+**Access:** free key (2,500 req/mo) + self-serve `/upgrade` (Starter $19/mo, Pro $49/mo, Scale $149/mo, PAYG $10/25k) via [@ig_private_api_bot](https://t.me/ig_private_api_bot) · contact [@mxmtkchk](https://t.me/mxmtkchk).
 
 *Not affiliated with Instagram, Threads or Meta. Use responsibly.*

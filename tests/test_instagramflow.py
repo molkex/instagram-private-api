@@ -246,3 +246,57 @@ def test_profile_pfp_pin_and_upload_photo(monkeypatch):
     assert any("/media/configure/" in u for u in calls)
     assert any("/media/123456/pin_timeline_media/" in u for u in calls)
     assert any("/media/123456/unpin_timeline_media/" in u for u in calls)
+
+
+def test_remote_signer_handles_402_quota_exceeded_and_get_quota(monkeypatch):
+    from instagramflow import InstagramAPI, QuotaExceededError
+    from instagramflow.remote_signer import RemoteSigner, SDK_VERSION
+
+    class DummyResp:
+        def __init__(self, status_code, data):
+            self.status_code = status_code
+            self._data = data
+        def json(self):
+            return self._data
+        def raise_for_status(self):
+            if self.status_code >= 400:
+                raise RuntimeError(f"HTTP {self.status_code}")
+
+    signer = RemoteSigner("https://sign.example.test", "ig_test_key")
+    assert signer._client.headers["X-SDK-Version"] == SDK_VERSION
+
+    monkeypatch.setattr(
+        signer._client,
+        "post",
+        lambda url, json=None: DummyResp(
+            402,
+            {
+                "error": "quota_exceeded",
+                "plan": "free",
+                "limit": 2500,
+                "remaining": 0,
+                "reset_at": "2027-01-01T00:00:00Z",
+                "upgrade_url": "https://t.me/ig_private_api_bot?start=upgrade",
+            },
+        ),
+    )
+    with pytest.raises(QuotaExceededError) as exc_info:
+        signer.sign_request("/api/v1/feed/timeline/", method="GET", platform="instagram")
+    assert exc_info.value.plan == "free"
+    assert exc_info.value.limit == 2500
+    assert exc_info.value.remaining == 0
+    assert "ig_private_api_bot" in (exc_info.value.upgrade_url or "")
+
+    monkeypatch.setattr(
+        signer._client,
+        "get",
+        lambda url: DummyResp(
+            200,
+            {"plan": "free", "limit": 2500, "remaining": 2495, "reset_at": "2027-01-01T00:00:00Z"},
+        ),
+    )
+    ig = InstagramAPI(api_key="ig_test_key")
+    monkeypatch.setattr(ig.signer, "_client", signer._client)
+    quota = ig.get_quota()
+    assert quota["plan"] == "free"
+    assert quota["remaining"] == 2495

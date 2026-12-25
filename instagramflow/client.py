@@ -7,7 +7,7 @@ try:
 except ImportError:  # pragma: no cover - fallback when curl_cffi is not installed
     _CurlSession = None
 from .remote_signer import DEFAULT_SIGN_URL, RemoteSigner
-from .errors import InstagramError, AuthError, RateLimitError, ServerError
+from .errors import AuthError, RateLimitError
 from .modules.user import UserModule
 from .modules.feed import FeedModule
 from .modules.direct import DirectModule
@@ -60,6 +60,10 @@ class InstagramAPI:
         self.comment = CommentModule(self)
         self.story = StoryModule(self)
         self.note = NoteModule(self)
+
+    def get_quota(self) -> dict:
+        """Return signing API key plan and remaining monthly quota without consuming units."""
+        return self.signer.get_quota()
 
     def _get(self, path: str, params: dict | None = None) -> dict:
         signed = self.signer.sign_request(endpoint=path, method="GET", platform="instagram")

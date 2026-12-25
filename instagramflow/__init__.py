@@ -9,6 +9,7 @@ from .errors import (
     AuthError,
     ChallengeRequiredError,
     RateLimitError,
+    QuotaExceededError,
     InvalidRequestError,
     ServerError,
 )
@@ -32,6 +33,7 @@ __all__ = [
     "AuthError",
     "ChallengeRequiredError",
     "RateLimitError",
+    "QuotaExceededError",
     "InvalidRequestError",
     "ServerError",
 ]
